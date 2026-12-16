@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="sv" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MITT JOBB" />
+  <title>MITT JOBB</title>
+  <style>
+    :root {
+      --primary: #007AFF;
+      --success: #34C759;
+      --warning: #FF9500;
+      --danger: #FF3B30;
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --text: #1C1C1E;
+      --muted: #8E8E93;
+      --border: #D1D1D6;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; padding: 15px; background: var(--bg); color: var(--text); padding-bottom: 50px; direction: ltr; text-align: left; }
+    h1 { text-align: center; font-size: 22px; margin: 10px 0 15px; color: var(--text); }
+    .card { background: var(--card); border-radius: 14px; padding: 15px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .section-title { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #3A3A3C; }
+    input[type="text"], textarea {
+      width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 16px; margin-bottom: 12px; background: #FAFAFC; color: var(--text);
+      direction: ltr; text-align: left;
+    }
+    textarea { resize: vertical; min-height: 180px; line-height: 1.4; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 5px; }
+    button {
+      border: none; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: 600;
+      color: white; cursor: pointer; text-align: center; transition: opacity 0.2s;
+    }
+    button:active { opacity: 0.75; }
+    .btn-add { background: var(--success); }
+    .btn-update { background: var(--primary); display: none; }
+    .btn-img { background: var(--warning); grid-column: span 2; }
+    .btn-clear { background: var(--muted); grid-column: span 2; }
+    .btn-del { background: var(--danger); padding: 8px 12px; font-size: 13px; }
+    .gallery { display: flex; gap: 10px; overflow-x: auto; padding: 8px 0; min-height: 40px; }
+    .img-box { position: relative; flex: 0 0 auto; width: 105px; border: 1px solid var(--border); border-radius: 10px; padding: 4px; background: #fff; text-align: center; }
+    .img-box img { width: 95px; height: 95px; object-fit: cover; border-radius: 8px; display: block; cursor: pointer; }
+    .img-remove { margin-top: 4px; background: var(--danger); color: white; border: none; border-radius: 6px; width: 100%; padding: 4px; font-size: 12px; }
+    .record-item { border-bottom: 1px solid #E5E5EA; padding: 12px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .record-item:last-child { border-bottom: none; }
+    .record-info { flex: 1; cursor: pointer; }
+    .record-buss { font-size: 16px; font-weight: 700; color: var(--text); }
+    .record-text { font-size: 14px; color: #48484A; margin: 4px 0; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .record-meta { font-size: 12px; color: var(--muted); }
+    .badge { background: #E5F1FF; color: var(--primary); padding: 2px 7px; border-radius: 6px; font-weight: 600; margin-left: 6px; }
+    #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 999; justify-content: center; align-items: center; flex-direction: column; padding: 20px; }
+    #modal img { max-width: 100%; max-height: 82vh; border-radius: 10px; }
+    #modal button { margin-top: 15px; background: white; color: black; padding: 10px 25px; }
+  </style>
+</head>
+<body>
+
+  <h1>MITT JOBB</h1>
+
+  <div class="card">
+    <div class="section-title">MITT JOBB - REGISTRERA</div>
+    
+    <label for="datum">DATUM:</label>
+    <input type="text" id="datum" dir="ltr" placeholder="YYYY-MM-DD" />
+
+    <label for="buss_nu">BUSS NU:</label>
+    <input type="text" id="buss_nu" dir="ltr" placeholder="Ange bussnummer..." />
+
+    <label for="text_area">TEXT:</label>
+    <textarea id="text_area" rows="10" placeholder="Skriv anteckningar här..."></textarea>
+
+    <input type="file" id="image_input" accept="image/*" multiple style="display:none" />
+
+    <div class="section-title" style="margin-top:5px;">Bifogade bilder (<span id="img_count">0</span>)</div>
+    <div class="gallery" id="gallery"></div>
+
+    <div class="btn-grid">
+      <button class="btn-img" onclick="document.getElementById('image_input').click()">Lägg till bilder (+)</button>
+      <button class="btn-add" id="btn_add" onclick="saveNewRecord()">Lägg till ny</button>
+      <button class="btn-update" id="btn_update" onclick="updateExistingRecord()">Spara ändringar</button>
+      <button class="btn-clear" onclick="resetForm()">Rensa fält</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">SÖK</div>
+    <input type="text" id="search_input" dir="ltr" placeholder="SÖK (BUSS NU eller TEXT)..." oninput="renderList()" />
+    <div id="records_list"></div>
+  </div>
+
+  <div id="modal" onclick="this.style.display='none'">
+    <img id="modal_img" src="" />
+    <button>Stäng</button>
+  </div>
+
+<script>
+  let db;
+  let currentImages = [];
+  let editingId = null;
+
+  const request = indexedDB.open("MittJobbDB", 1);
+  request.onupgradeneeded = (e) => {
+    db = e.target.result;
+    if (!db.objectStoreNames.contains("jobs")) {
+      db.createObjectStore("jobs", { keyPath: "id", autoIncrement: true });
+    }
+  };
+  request.onsuccess = (e) => {
+    db = e.target.result;
+    setTodayDate();
+    renderList();
+  };
+
+  function getFormattedToday() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function setTodayDate() {
+    document.getElementById("datum").value = getFormattedToday();
+  }
+
+  function getTimestamp() {
+    const now = new Date();
+    const d = getFormattedToday();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    return `${d} ${hh}:${mm}`;
+  }
+
+  document.getElementById("image_input").addEventListener("change", async (e) => {
+    const files = Array.from(e.target.files);
+    for (const file of files) {
+      const dataUrl = await compressImage(file);
+      currentImages.push(dataUrl);
+    }
+    e.target.value = "";
+    renderGallery();
+  });
+
+  function compressImage(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.8));
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderGallery() {
+    const gallery = document.getElementById("gallery");
+    document.getElementById("img_count").innerText = currentImages.length;
+    gallery.innerHTML = "";
+    if (currentImages.length === 0) {
+      gallery.innerHTML = '<span style="color:#8E8E93;font-size:13px;padding:10px 0;">Inga bilder valda</span>';
+      return;
+    }
+    currentImages.forEach((src, index) => {
+      const box = document.createElement("div");
+      box.className = "img-box";
+      box.innerHTML = `
+        <img src="${src}" onclick="openModal('${src}')" />
+        <button class="img-remove" onclick="removeImage(${index})">Ta bort</button>
+      `;
+      gallery.appendChild(box);
+    });
+  }
+
+  function removeImage(index) {
+    currentImages.splice(index, 1);
+    renderGallery();
+  }
+
+  function openModal(src) {
+    document.getElementById("modal_img").src = src;
+    document.getElementById("modal").style.display = "flex";
+  }
+
+  function saveNewRecord() {
+    const datum = document.getElementById("datum").value.trim();
+    const buss_nu = document.getElementById("buss_nu").value.trim();
+    const text = document.getElementById("text_area").value.trim();
+
+    if (!datum || !buss_nu) {
+      alert("Vänligen fyll i både DATUM och BUSS NU!");
+      return;
+    }
+
+    const tx = db.transaction("jobs", "readwrite");
+    tx.objectStore("jobs").add({
+      datum,
+      buss_nu,
+      text,
+      images: [...currentImages],
+      created_at: getTimestamp()
+    });
+    tx.oncomplete = () => {
+      resetForm();
+      renderList();
+      alert("Sparat!");
+    };
+  }
+
+  function updateExistingRecord() {
+    if (editingId === null) return;
+    const datum = document.getElementById("datum").value.trim();
+    const buss_nu = document.getElementById("buss_nu").value.trim();
+    const text = document.getElementById("text_area").value.trim();
+
+    if (!datum || !buss_nu) {
+      alert("DATUM och BUSS NU krävs!");
+      return;
+    }
+
+    const tx = db.transaction("jobs", "readwrite");
+    const store = tx.objectStore("jobs");
+    const getReq = store.get(editingId);
+    getReq.onsuccess = () => {
+      const record = getReq.result;
+      record.datum = datum;
+      record.buss_nu = buss_nu;
+      record.text = text;
+      record.images = [...currentImages];
+      store.put(record);
+    };
+    tx.oncomplete = () => {
+      resetForm();
+      renderList();
+      alert("Uppgifterna har uppdaterats!");
+    };
+  }
+
+  function loadForEdit(id) {
+    const tx = db.transaction("jobs", "readonly");
+    const req = tx.objectStore("jobs").get(id);
+    req.onsuccess = () => {
+      const r = req.result;
+      if (!r) return;
+      editingId = r.id;
+      document.getElementById("datum").value = r.datum;
+      document.getElementById("buss_nu").value = r.buss_nu;
+      document.getElementById("text_area").value = r.text || "";
+      currentImages = r.images ? [...r.images] : [];
+      renderGallery();
+
+      document.getElementById("btn_add").style.display = "none";
+      document.getElementById("btn_update").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  }
+
+  function deleteRecord(id) {
+    if (!confirm("Vill du ta bort denna post och alla dess bilder?")) return;
+    const tx = db.transaction("jobs", "readwrite");
+    tx.objectStore("jobs").delete(id);
+    tx.oncomplete = () => {
+      if (editingId === id) resetForm();
+      renderList();
+    };
+  }
+
+  function resetForm() {
+    editingId = null;
+    currentImages = [];
+    setTodayDate();
+    document.getElementById("buss_nu").value = "";
+    document.getElementById("text_area").value = "";
+    renderGallery();
+    document.getElementById("btn_add").style.display = "block";
+    document.getElementById("btn_update").style.display = "none";
+  }
+
+  function renderList() {
+    const query = document.getElementById("search_input").value.toLowerCase().trim();
+    const listDiv = document.getElementById("records_list");
+    listDiv.innerHTML = "";
+
+    const tx = db.transaction("jobs", "readonly");
+    const req = tx.objectStore("jobs").getAll();
+    req.onsuccess = () => {
+      const all = req.result.reverse();
+      const filtered = all.filter(item =>
+        item.buss_nu.toLowerCase().includes(query) ||
+        (item.text && item.text.toLowerCase().includes(query))
+      );
+
+      if (filtered.length === 0) {
+        listDiv.innerHTML = '<div style="text-align:center;color:#8E8E93;padding:20px;">Inga poster hittades</div>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const imgCount = item.images ? item.images.length : 0;
+        const div = document.createElement("div");
+        div.className = "record-item";
+        div.innerHTML = `
+          <div class="record-info" onclick="loadForEdit(${item.id})">
+            <div class="record-buss">${escapeHtml(item.buss_nu)} <span class="badge">${imgCount} bilder</span></div>
+            <div class="record-text">${escapeHtml(item.text || "")}</div>
+            <div class="record-meta">DATUM & TID: ${item.created_at}</div>
+          </div>
+          <button class="btn-del" onclick="deleteRecord(${item.id})">Ta bort</button>
+        `;
+        listDiv.appendChild(div);
+      });
+    };
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  renderGallery();
+</script>
+</body>
+</html>
